@@ -105,10 +105,65 @@ The full threat model is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Development
 
-Requires Node.js 22.12 or newer.
+### Setting up
+
+You need:
+
+- [Node.js](https://nodejs.org) 22.12 or newer, which includes npm. Check with `node -v`.
+- [Git](https://git-scm.com).
+- For the end-to-end tests only: Chromium from Playwright (step 5) or an installed Chrome.
+- For the timestamp feature only: a browser wallet such as MetaMask with a little Sepolia ETH.
+
+1. Get the code. To contribute, fork the repository on GitHub first and clone your fork:
+
+   ```bash
+   git clone https://github.com/<your-username>/ArgonVault.git
+   cd ArgonVault
+   ```
+
+2. Install the dependencies. `npm ci` installs the exact versions in `package-lock.json`, the same as CI:
+
+   ```bash
+   npm ci
+   ```
+
+3. Start the development server, then open http://localhost:5173:
+
+   ```bash
+   npm run dev
+   ```
+
+   The development server doesn't apply the Content Security Policy. To try the site with it, run `npm run build` and then `npm run preview`, which serves http://localhost:4173.
+
+4. Optional: to use blockchain timestamps locally, create a file called `.env.local` in the project folder that points at the live contract, then restart the development server:
+
+   ```bash
+   VITE_STAMP_CONTRACT=0x8e372ef953032a1e41187bc5c51e14602edae7a8
+   ```
+
+   Without it, timestamps stay off until you choose a contract on the `/#setup` page. `.env.local` is ignored by Git.
+
+5. Run the same checks as CI before opening a pull request:
+
+   ```bash
+   npm run lint && npm run format:check && npm run deadcode && npm run typecheck && npm test
+   ```
+
+   The end-to-end tests run against the production build. Install Chromium once, then build and test:
+
+   ```bash
+   npx playwright install chromium
+   npm run build && npm run test:e2e
+   ```
+
+   To use an installed Chrome instead, set `CHROME_PATH` to its path.
+
+If `npm ci` warns about an unsupported engine, or the development server won't start, check that Node.js is 22.12 or newer. If the formatting check fails, `npm run format` fixes the files.
+
+### All commands
 
 ```bash
-npm install
+npm ci                    # install the exact dependency versions
 npm run dev               # development server
 npm test                  # unit and contract tests (Vitest)
 npm run build             # dist/: the site Vercel serves
@@ -121,8 +176,6 @@ npm run typecheck         # TypeScript
 npm run build:standalone  # dist-standalone/index.html: one file that works offline
 npm run compile:contract  # rebuild src/chain/artifact.json from the Solidity source
 ```
-
-For the end-to-end tests, run `npx playwright install chromium` once, or set `CHROME_PATH` to an installed Chrome.
 
 `npm run build:artifact` builds another single-file variant for sandboxed hosts that only allow saving common file types. There, locked files are saved as ASCII-armoured `.txt`, and restored files with unusual extensions are wrapped in a `.zip`. Every build can open files from every other build.
 
